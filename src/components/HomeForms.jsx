@@ -14,7 +14,7 @@ export default function HomeForms({ currentUser = null }) {
 
   const [joinInput, setJoinInput] = useState("");
   const [roomName, setRoomName] = useState("");
-  const [maxParticipants, setMaxParticipants] = useState(10);
+  const [maxParticipants, setMaxParticipants] = useState(25);
   const [error, setError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
 
@@ -132,11 +132,11 @@ export default function HomeForms({ currentUser = null }) {
         />
 
         <div className="flex items-center justify-between gap-3 text-xs text-gray-300">
-          <label htmlFor="max-participants">Capacité max (10 à 50) :</label>
+          <label htmlFor="max-participants">Capacité (jusqu'a 50 utilisateurs) :</label>
           <input
             id="max-participants"
             type="number"
-            min={10}
+            min={2}
             max={50}
             value={maxParticipants}
             onChange={(e) => setMaxParticipants(e.target.value)}
