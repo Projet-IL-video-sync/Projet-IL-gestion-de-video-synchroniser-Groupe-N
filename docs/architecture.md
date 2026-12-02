@@ -1,52 +1,32 @@
 # Architecture du projet
 
-## État du document
-
-Ce document décrit l'organisation technique actuelle du projet.
-
-Le cahier des charges étant encore en cours de finalisation, certains choix concernant les fonctionnalités et l'architecture pourront évoluer.
-
 ## Technologies
 
-Le projet utilise actuellement :
+Le projet repose sur :
 
-- Next.js
-- React
-- JavaScript
-- JSX
+- Next.js (App Router & Server Actions)
+- React (JavaScript / JSX)
 - Tailwind CSS
+- PostgreSQL & Prisma ORM
+- bcryptjs (hachage des mots de passe)
+- Express & Socket.IO (communication temps réel)
 - ESLint
 
 ## Organisation du projet
 
-Le code de l'application se trouve dans le dossier `src`.
+Les principaux dossiers du dépôt sont :
 
-Les principaux dossiers sont :
-
-- `src/app/` : pages et structure principale de l'application
+- `prisma/` : définition du schéma de base de données PostgreSQL (`schema.prisma`)
+- `server/` : serveur Node.js / Socket.IO pour la gestion temps réel des salons et du chat
+- `src/app/` : pages Next.js (`login`, `register`, `profile`, `room/[id]`) et Server Actions (`src/app/actions/`)
 - `src/components/` : composants React réutilisables
-- `src/lib/` : fonctions et traitements techniques communs
+- `src/lib/` : client Prisma (`prisma.js`), gestion des sessions signées (`auth.js`) et client Socket.IO (`socket.js`)
 
-## Fonctionnalités prévues
+## Base de données et Authentification
 
-La plateforme doit notamment permettre :
+La persistance des comptes et du modèle relationnel (`user`, `room`, `playlist`, `playlist_item`, `message`) est assurée dans PostgreSQL via Prisma.
 
-- de créer et rejoindre des salons ;
-- de regarder des vidéos YouTube de manière synchronisée ;
-- d'utiliser un chat textuel en temps réel ;
-- de gérer une file d'attente de vidéos ;
-- de voir les utilisateurs présents dans un salon ;
-- de gérer les droits d'administration d'un salon ;
-- de créer des salons privés.
-
-Cette liste pourra évoluer en fonction de la version définitive du cahier des charges.
-
-## Architecture applicative
-
-L'application est construite avec Next.js et React.
-
-Les pages et composants React sont utilisés pour l'interface utilisateur.
-
-Les fonctionnalités nécessitant une communication avec le serveur et une gestion des données en temps réel seront intégrées progressivement au cours du développement.
-
-Les choix concernant la base de données, la gestion des utilisateurs, la communication temps réel et l'hébergement seront précisés lorsque ces éléments seront définitivement définis.
+L'authentification s'appuie sur des Server Actions Next.js :
+- hachage systématique des mots de passe avec `bcryptjs` ;
+- session maintenue dans un cookie `httpOnly` signé par HMAC (`SESSION_SECRET`) ;
+- vérification côté serveur de l'utilisateur courant avant tout accès ou modification du profil.
