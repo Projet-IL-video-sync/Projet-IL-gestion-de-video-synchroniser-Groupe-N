@@ -91,7 +91,7 @@ export default function ChatPanel({
             if (localError) setLocalError("");
           }}
           maxLength={500}
-          placeholder="Écrire un message (sans emoji)..."
+          placeholder="Écrire un message"
           className="flex-1 p-2 text-sm rounded bg-gray-800 border border-gray-700 focus:outline-none focus:border-blue-500"
         />
         <button

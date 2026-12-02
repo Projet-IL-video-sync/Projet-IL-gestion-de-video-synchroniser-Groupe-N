@@ -21,6 +21,7 @@ export default function RoomClient({ roomCode, currentUser = null }) {
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
   const [errorMessage, setErrorMessage] = useState("");
   const [chatError, setChatError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -145,6 +146,13 @@ export default function RoomClient({ roomCode, currentUser = null }) {
     });
   }
 
+  function handleCopyCode() {
+    if (!salon?.code || !navigator.clipboard) return;
+    navigator.clipboard.writeText(salon.code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
   if (status === "loading") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-950 text-white p-4">
@@ -171,6 +179,7 @@ export default function RoomClient({ roomCode, currentUser = null }) {
         </div>
       </div>
     );
+
   }
 
   const currentParticipant = salon.participants.find(
@@ -183,29 +192,38 @@ export default function RoomClient({ roomCode, currentUser = null }) {
       {/* Zone principale : En-tête + Vidéo + Playlist */}
       <main className="flex-1 flex flex-col p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-gray-900 border border-gray-800 rounded-lg p-3">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg font-bold">{salon.nom}</h1>
-              <span className="text-xs px-2 py-0.5 rounded bg-gray-800 border border-gray-700 text-gray-300 font-mono">
-                {salon.code}
-              </span>
-              {isAdmin && (
-                <span className="text-xs px-2 py-0.5 rounded bg-blue-950 border border-blue-800 text-blue-300">
-                  Hôte du salon
-                </span>
-              )}
-            </div>
-          </div>
+          <h1 className="text-lg font-bold">Nom du Salon : {salon.nom}</h1>
+          {/* Groupe centré : Nom + Code + Badge Hôte */}
+          <div className="flex-1 flex items-center justify-center gap-2.5 flex-wrap">
+            
 
-          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
-              onClick={handleLeaveRoom}
-              className="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded text-xs font-semibold cursor-pointer"
+              onClick={handleCopyCode}
+              title="Cliquer pour copier le code"
+              className={`text-xs px-2.5 py-1 rounded border font-mono cursor-pointer transition ${
+                copied
+                  ? "bg-green-950 border-green-700 text-green-300"
+                  : "bg-gray-800 hover:bg-gray-700 border-gray-600 text-gray-200"
+              }`}
             >
-              Quitter le salon
+              {copied ? "✓ Code copié !" : `Code : ${salon.code}`}
             </button>
+
+            {isAdmin && (
+              <span className="text-xs px-2 py-0.5 rounded bg-blue-950 border border-blue-800 text-blue-300">
+                Hôte du salon
+              </span>
+            )}
           </div>
+
+          <button
+            type="button"
+            onClick={handleLeaveRoom}
+            className="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded text-xs font-semibold cursor-pointer"
+          >
+            Quitter le salon
+          </button>
         </div>
 
         <VideoPlayer videoId={salon.videoState?.videoId || null} />
