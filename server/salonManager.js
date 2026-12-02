@@ -3,6 +3,7 @@ const { contientEmoji } = require("../src/lib/emoji");
 
 const DEFAULT_MAX_PARTICIPANTS = 10;
 const ABSOLUTE_MAX_PARTICIPANTS = 50;
+const MIN_PARTICIPANTS = 2;
 const EMPTY_ROOM_GRACE_MS = 10000;
 const HOST_RECONNECT_GRACE_MS = 8000;
 const MAX_CHAT_HISTORY = 200;
@@ -100,7 +101,7 @@ class SalonManager {
 
     const capaciteDemandee = Number.parseInt(maxParticipants, 10);
     const capaciteInitiale = Number.isFinite(capaciteDemandee)
-      ? Math.min(ABSOLUTE_MAX_PARTICIPANTS, Math.max(DEFAULT_MAX_PARTICIPANTS, capaciteDemandee))
+      ? Math.min(ABSOLUTE_MAX_PARTICIPANTS, Math.max(MIN_PARTICIPANTS, capaciteDemandee))
       : DEFAULT_MAX_PARTICIPANTS;
 
     const pseudoCompte = userId ? String(pseudo || "").trim().slice(0, 30) : "";
