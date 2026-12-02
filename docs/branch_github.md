@@ -3,7 +3,7 @@
 ## 1. Règles d'or
 
 - **main** : Code stable uniquement (ne jamais coder dessus).
-- **develop** : Branche commune de l'équipe. On part toujours d'ici et on fusionne ici.
+- **main** : Branche commune de l'équipe. On part toujours d'ici et on fusionne ici.
 - **Branches de tâches** : 1 tâche = 1 branche temporaire (`front/...`, `back/...`, `sync/...`, `video/...`), supprimée après le merge.
 - **Mention IA obligatoire** : Ajouter `[AI-Assisted]` dans le commit si une IA a été utilisée.
 
@@ -13,10 +13,10 @@
 
 ### Étape 1 — Créer sa branche
 
-Depuis `develop` à jour :
+Depuis `main` à jour :
 
-    git switch develop
-    git pull origin develop
+    git switch main
+    git pull origin main
     git switch -c front/nom-tache
     git push -u origin front/nom-tache
 
@@ -28,14 +28,14 @@ Depuis `develop` à jour :
     git commit -m "feat(front): description courte [AI-Assisted]"
     git push
 
-### Étape 3 — Fusionner dans `develop`
+### Étape 3 — Fusionner dans `main`
 
 Une fois la tâche terminée :
 
-    git switch develop
-    git pull origin develop
+    git switch main
+    git pull origin main
     git merge front/nom-tache
-    git push origin develop
+    git push origin main
 
 ### Étape 4 — Supprimer la branche terminée
 
