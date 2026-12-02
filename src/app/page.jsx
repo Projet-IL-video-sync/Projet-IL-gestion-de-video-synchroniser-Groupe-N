@@ -8,7 +8,7 @@ export default async function Page() {
   const safeUser = user ? { id: user.id, username: user.username } : null;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-950 text-white p-4">
+    <main className="flex min-h-screen flex-col items-center pt-20 pb-8 bg-gray-950 text-white p-4">
       <h1 className="text-3xl font-bold mb-2">Watch Party</h1>
 
       <div className="absolute top-6 right-6 flex items-center gap-3">
@@ -46,9 +46,50 @@ export default async function Page() {
         )}
       </div>
 
-      <p className="text-gray-400 text-sm">Plateforme de visionnage synchronisé</p>
+      <p className="text-gray-300 text-sm md:text-base text-center max-w-lg mb-6">
+      Regardez des vidéos YouTube ensemble à distance, 
+      synchronisées en temps réel avec chat et playlist partagée
+      </p>
 
       <HomeForms currentUser={safeUser} />
+
+      {/* Explications détaillées sous le module d'accès au salon */}
+      <section className="w-full max-w-xl mt-10 bg-gray-900/50 border border-gray-800 rounded-lg p-5 text-left space-y-3">
+        <h2 className="text-sm font-semibold text-gray-200">
+          Comment ça fonctionne ?
+        </h2>
+        <ul className="text-sm text-gray-300 space-y-2 leading-relaxed">
+          <li>
+            <span className="text-blue-400 font-medium">• Accès immédiat : </span> 
+            créez un salon privé ou rejoignez-en un via son code d&apos;invitation.
+          </li>
+          <li>
+            <span className="text-blue-400 font-medium">• Lecture synchronisée : </span> 
+            lecture, pause et déplacement dans une vidéo YouTube sont synchronisée en direct chez tous les participants.
+          </li>
+          <li>
+            <span className="text-blue-400 font-medium">• Espace collaboratif : </span> 
+            gérez ensemble une playlist vidéo et discutez via le chat en temps réel.
+          </li>
+        </ul>
+      </section>
+
+      {/* Footer*/}
+      <footer className="w-full max-w-3xl mt-16 pt-6 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+        <div className="text-center sm:text-left space-y-1">
+          <p className="text-gray-400 font-medium">
+            Watch Party — Projet L3 Informatique (Université d&apos;Avignon • Groupe N)
+          </p>
+          <p>Utilse YouTube IFrame Player API.</p>
+        </div>
+
+        <Link
+          href="/confidentialite"
+          className="text-gray-400 hover:text-white underline underline-offset-4 transition"
+        >
+          Mentions légales &amp; Confidentialité (RGPD)
+        </Link>
+      </footer>
     </main>
   );
 }
