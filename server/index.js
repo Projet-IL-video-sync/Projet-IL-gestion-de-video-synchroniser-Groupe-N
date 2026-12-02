@@ -2,11 +2,16 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
+const { PrismaClient } = require("@prisma/client");
 
 const salonManager = require("./salonManager");
+const { SESSION_COOKIE, verifySessionToken, lireCookie } = require("../src/lib/session");
+
+const prisma = new PrismaClient();
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000";
 
 const app = express();
-app.use(cors());
+app.use(cors({ origin: CLIENT_URL }));
 
 app.get("/health", (_req, res) => {
   res.json({
@@ -19,9 +24,32 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: CLIENT_URL,
     methods: ["GET", "POST"],
+    credentials: true,
   },
+});
+
+io.use(async (socket, next) => {
+  socket.data.userId = null;
+  socket.data.pseudo = null;
+
+  const userId = verifySessionToken(lireCookie(socket.handshake.headers.cookie, SESSION_COOKIE));
+  if (!userId) return next();
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { username: true },
+    });
+    if (user) {
+      socket.data.userId = userId;
+      socket.data.pseudo = user.username;
+    }
+  } catch (error) {
+    console.error("[Socket.IO] Lecture de la session impossible :", error.message);
+  }
+  next();
 });
 
 function diffuserQuitter(socket, volontaire) {
@@ -68,8 +96,8 @@ io.on("connection", (socket) => {
       nom: data?.nom,
       maxParticipants: data?.maxParticipants,
       clientId: data?.clientId,
-      userId: data?.userId,
-      pseudo: data?.pseudo,
+      userId: socket.data.userId,
+      pseudo: socket.data.pseudo || data?.pseudo,
       socketId: socket.id,
     });
 
@@ -114,8 +142,8 @@ io.on("connection", (socket) => {
     const resultat = salonManager.rejoindreSalon({
       code: codeDemande,
       clientId: data.clientId,
-      userId: data.userId,
-      pseudo: data.pseudo,
+      userId: socket.data.userId,
+      pseudo: socket.data.pseudo || data.pseudo,
       socketId: socket.id,
     });
 

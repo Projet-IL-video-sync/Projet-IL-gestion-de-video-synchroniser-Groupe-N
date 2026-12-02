@@ -10,6 +10,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import {
   buildClientIdentity,
   getSocket,
+  getSocketPourUtilisateur,
   saveGuestPseudo,
 } from "@/lib/socket";
 
@@ -25,7 +26,7 @@ export default function RoomClient({ roomCode, currentUser = null }) {
 
   useEffect(() => {
     let ignore = false;
-    const socket = getSocket();
+    const socket = getSocketPourUtilisateur(currentUser?.id ?? null);
 
     const emitJoin = () => {
       const identity = buildClientIdentity(currentUser);
@@ -47,7 +48,7 @@ export default function RoomClient({ roomCode, currentUser = null }) {
             saveGuestPseudo(reponse.participant.pseudo);
           }
 
-          setMyClientId(identity.clientId);
+          setMyClientId(reponse.participant.id);
           setSalon(reponse.salon);
           setStatus("ready");
           setErrorMessage("");
@@ -183,7 +184,7 @@ export default function RoomClient({ roomCode, currentUser = null }) {
   }
 
   const currentParticipant = salon.participants.find(
-    (p) => p.clientId === myClientId
+    (p) => p.id === myClientId
   );
   const isAdmin = Boolean(currentParticipant?.isAdmin);
 
