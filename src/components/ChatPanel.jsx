@@ -43,7 +43,7 @@ export default function ChatPanel({
         Chat en temps réel
       </h2>
 
-      <div className="flex-1 space-y-2 overflow-y-auto text-sm min-h-[180px] max-h-[420px] pr-1">
+      <div className="flex-1 space-y-2 overflow-y-auto text-sm min-h-[180px] max-h-[420px] md:max-h-none pr-1">
         {messages.length === 0 ? (
           <p className="text-xs text-gray-500 italic">
             Aucun message pour le moment. Soyez le premier à écrire !
