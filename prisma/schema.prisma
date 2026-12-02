@@ -59,6 +59,12 @@ model user {
   username   String    @unique @db.VarChar(50)
   email      String    @unique @db.VarChar(120)
   password   String    @db.VarChar(255)
+  role       Role      @default(USER)
   message    message[]
   room       room[]
+}
+
+enum Role {
+  USER
+  ADMIN
 }
