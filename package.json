@@ -9,14 +9,33 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "express": "^5.3.0",
     "next": "16.3.6",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
     "tailwindcss": "^4"
-  }
+  },
+  "description": "Projet universitaire de développement d'une plateforme web permettant à plusieurs utilisateurs de regarder des vidéos ensemble de manière synchronisée.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Projet-IL-video-sync/Projet-IL-gestion-de-video-synchroniser-Groupe-N.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Projet-IL-video-sync/Projet-IL-gestion-de-video-synchroniser-Groupe-N/issues"
+  },
+  "homepage": "https://github.com/Projet-IL-video-sync/Projet-IL-gestion-de-video-synchroniser-Groupe-N#readme"
 }
