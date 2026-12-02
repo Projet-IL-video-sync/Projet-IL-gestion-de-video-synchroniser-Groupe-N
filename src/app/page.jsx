@@ -40,7 +40,7 @@ export default async function Page() {
               href="/register"
               className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-sm"
             >
-              S'inscrire
+              S&apos;inscrire
             </Link>
           </>
         )}

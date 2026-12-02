@@ -1,90 +1,150 @@
-"use client";
+'use client';
 
-import {useState} from "react";
-import {updateProfile, deleteProfile} from "@/app/actions/user";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { updateProfile, deleteProfile } from '@/app/actions/user';
 
-export default function ProfileClient({user}) {
-    const [message, setMessage] = useState("");
+export default function ProfileClient({ user }) {
+    const router = useRouter();
+    const [status, setStatus] = useState({ type: '', text: '' });
+    const [isSaving, setIsSaving] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     async function handleUpdate(formData) {
-        setMessage("Mise à jour en cours...");
+        setIsSaving(true);
+        setStatus({ type: 'info', text: 'Mise à jour en cours...' });
+
         const res = await updateProfile(formData);
+        setIsSaving(false);
 
         if (res?.success) {
-            setMessage("Profil mis à jour avec succès !");
+            setStatus({ type: 'success', text: 'Profil mis à jour avec succès.' });
         } else {
-            setMessage(`Erreur : ${res?.error || "Échec"}`);
+            setStatus({ type: 'error', text: res?.error || 'Échec de la mise à jour.' });
         }
     }
 
     async function handleDelete() {
         const isConfirmed = window.confirm(
-            "Confirmer la suppression définitive du compte ?"
+            'Confirmer la suppression définitive du compte ?'
         );
         if (!isConfirmed) return;
 
-        setMessage("Suppression en cours...");
+        setIsDeleting(true);
+        setStatus({ type: 'info', text: 'Suppression en cours...' });
+
         const res = await deleteProfile();
 
         if (res?.success) {
-            alert("Compte supprimé ! Redirection...");
-            window.location.href = "/login";
+            router.push('/login');
+            router.refresh();
         } else {
-            setMessage(`Erreur suppression : ${res?.error || "Échec"}`);
+            setIsDeleting(false);
+            setStatus({ type: 'error', text: res?.error || 'Échec de la suppression.' });
         }
     }
 
     return (
-        <div>
-            {message && <p>{message}</p>}
+        <div className="space-y-6">
+            {status.text && (
+                <div
+                    className={`p-3 rounded text-sm border ${
+                        status.type === 'error'
+                            ? 'bg-red-950/70 border-red-800 text-red-200'
+                            : status.type === 'success'
+                            ? 'bg-green-950/70 border-green-800 text-green-200'
+                            : 'bg-gray-800 border-gray-700 text-gray-200'
+                    }`}
+                >
+                    {status.text}
+                </div>
+            )}
 
-            <form action={handleUpdate}>
+            <form action={handleUpdate} className="space-y-4">
                 <div>
-                    <label htmlFor="username">Pseudo :</label>
+                    <label htmlFor="username" className="block text-sm font-medium text-gray-300 mb-1">
+                        Pseudo
+                    </label>
                     <input
                         type="text"
                         id="username"
                         name="username"
-                        defaultValue={user?.username || ""}
+                        required
+                        minLength={3}
+                        maxLength={50}
+                        defaultValue={user?.username || ''}
+                        className="w-full bg-gray-800 border border-gray-700 p-2.5 rounded text-sm text-white focus:outline-none focus:border-blue-500"
                     />
                 </div>
 
                 <div>
-                    <label htmlFor="email">Email :</label>
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1">
+                        E-mail
+                    </label>
                     <input
                         type="email"
                         id="email"
                         name="email"
-                        defaultValue={user?.email || ""}
+                        required
+                        maxLength={120}
+                        defaultValue={user?.email || ''}
+                        className="w-full bg-gray-800 border border-gray-700 p-2.5 rounded text-sm text-white focus:outline-none focus:border-blue-500"
                     />
                 </div>
 
-                <fieldset>
-                    <legend>Changer de mot de passe (optionnel)</legend>
+                <fieldset className="border border-gray-800 rounded p-4 space-y-3">
+                    <legend className="px-2 text-xs font-semibold text-gray-400">
+                        Changer de mot de passe (optionnel)
+                    </legend>
                     <div>
-                        <label htmlFor="currentPassword">Mot de passe actuel :</label>
+                        <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-300 mb-1">
+                            Mot de passe actuel
+                        </label>
                         <input
                             type="password"
                             id="currentPassword"
                             name="currentPassword"
+                            autoComplete="current-password"
+                            className="w-full bg-gray-800 border border-gray-700 p-2 rounded text-sm text-white focus:outline-none focus:border-blue-500"
                         />
                     </div>
 
                     <div>
-                        <label htmlFor="newPassword">Nouveau mot de passe :</label>
-                        <input type="password" id="newPassword" name="newPassword"/>
+                        <label htmlFor="newPassword" className="block text-sm font-medium text-gray-300 mb-1">
+                            Nouveau mot de passe (8 caractères min.)
+                        </label>
+                        <input
+                            type="password"
+                            id="newPassword"
+                            name="newPassword"
+                            minLength={8}
+                            autoComplete="new-password"
+                            className="w-full bg-gray-800 border border-gray-700 p-2 rounded text-sm text-white focus:outline-none focus:border-blue-500"
+                        />
                     </div>
                 </fieldset>
 
-                <button type="submit">Enregistrer les modifications</button>
+                <button
+                    type="submit"
+                    disabled={isSaving || isDeleting}
+                    className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white p-2.5 rounded font-semibold text-sm transition cursor-pointer"
+                >
+                    {isSaving ? 'Enregistrement...' : 'Enregistrer les modifications'}
+                </button>
             </form>
 
-            <hr/>
-
-            <div>
-                <h3>Zone de danger</h3>
-                <button type="button" onClick={handleDelete}>
-                    Supprimer définitivement mon compte
+            <div className="border-t border-gray-800 pt-5">
+                <h2 className="text-sm font-semibold text-red-400 mb-2">Zone de danger</h2>
+                <p className="text-xs text-gray-400 mb-3">
+                    La suppression de votre compte est définitive et irréversible.
+                </p>
+                <button
+                    type="button"
+                    disabled={isDeleting || isSaving}
+                    onClick={handleDelete}
+                    className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white p-2.5 rounded font-semibold text-sm transition cursor-pointer"
+                >
+                    {isDeleting ? 'Suppression...' : 'Supprimer définitivement mon compte'}
                 </button>
             </div>
         </div>
