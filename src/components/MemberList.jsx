@@ -16,11 +16,11 @@ export default function MemberList({
           <li className="text-xs text-gray-500 italic">Aucun participant</li>
         ) : (
           members.map((member) => {
-            const isSelf = member.clientId === currentClientId;
+            const isSelf = member.id === currentClientId;
 
             return (
               <li
-                key={member.clientId}
+                key={member.id}
                 className="flex items-center gap-2 text-gray-200"
               >
                 <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" />

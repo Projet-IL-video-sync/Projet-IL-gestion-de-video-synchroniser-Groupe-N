@@ -58,14 +58,14 @@ class SalonManager {
       return `user-${String(userId).trim()}`;
     }
     if (clientId && String(clientId).trim()) {
-      return String(clientId).trim();
+      return `guest-${String(clientId).trim()}`;
     }
     return `socket-${fallbackSocketId}`;
   }
 
   serialiserParticipant(participant) {
     return {
-      clientId: participant.clientId,
+      id: participant.publicId,
       pseudo: participant.pseudo,
       isAdmin: Boolean(participant.isAdmin),
     };
@@ -76,7 +76,6 @@ class SalonManager {
       code: salon.code,
       nom: salon.nom,
       maxParticipants: salon.maxParticipants,
-      hostClientId: salon.hostClientId,
       participants: Array.from(salon.participants.values()).map((p) =>
         this.serialiserParticipant(p)
       ),
@@ -109,6 +108,7 @@ class SalonManager {
 
     const participant = {
       clientId: effectiveClientId,
+      publicId: randomUUID(),
       socketIds: new Set([socketId]),
       userId: userId ? String(userId) : null,
       pseudo: effectivePseudo,
@@ -195,6 +195,7 @@ class SalonManager {
     const effectivePseudo = pseudoDemande || this.genererPseudoInvite(salon);
     const participant = {
       clientId: effectiveClientId,
+      publicId: randomUUID(),
       socketIds: new Set([socketId]),
       userId: userId ? String(userId) : null,
       pseudo: effectivePseudo,
@@ -351,7 +352,7 @@ class SalonManager {
     const maintenant = Date.now();
     const messageObjet = {
       id: randomUUID(),
-      clientId: participant.clientId,
+      auteurId: participant.publicId,
       pseudo: participant.pseudo,
       texte: texteNettoye,
       heure: new Date(maintenant).toLocaleTimeString("fr-FR", {

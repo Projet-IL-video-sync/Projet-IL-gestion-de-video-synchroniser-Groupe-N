@@ -50,7 +50,7 @@ export default function ChatPanel({
           </p>
         ) : (
           messages.map((msg) => {
-            const isSelf = msg.clientId === currentClientId;
+            const isSelf = msg.auteurId === currentClientId;
             return (
               <div
                 key={msg.id}
