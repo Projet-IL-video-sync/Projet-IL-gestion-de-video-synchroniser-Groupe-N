@@ -40,6 +40,7 @@ export async function getCurrentUser() {
                 id: true,
                 username: true,
                 email: true,
+                role: true,
             },
         });
     } catch {
