@@ -14,6 +14,15 @@ export default async function Page() {
       <div className="absolute top-6 right-6 flex items-center gap-3">
         {safeUser ? (
           <>
+            {user.role === 'ADMIN' && (
+              <Link
+                href="/admin"
+                className="text-sm text-purple-400 hover:text-purple-300 underline"
+              >
+                Administration
+              </Link>
+            )}
+
             <Link
               href="/profile"
               className="text-sm text-gray-300 hover:text-white underline"

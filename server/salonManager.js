@@ -318,6 +318,37 @@ class SalonManager {
     };
   }
 
+  listerSalons() {
+    return Array.from(this.salons.values()).map((salon) => {
+      const hote = salon.participants.get(salon.hostClientId);
+      return {
+        code: salon.code,
+        nom: salon.nom,
+        participants: salon.participants.size,
+        maxParticipants: salon.maxParticipants,
+        hote: hote ? hote.pseudo : null,
+        messages: salon.messages.length,
+      };
+    });
+  }
+
+  supprimerSalon(code) {
+    const codeNormalise = normaliserCode(code);
+    const salon = this.salons.get(codeNormalise);
+    if (!salon) return false;
+
+    clearTimeout(salon.timers.vide);
+    clearTimeout(salon.timers.hote);
+    for (const participant of salon.participants.values()) {
+      for (const socketId of participant.socketIds) {
+        this.socketToRoom.delete(socketId);
+      }
+    }
+    this.salons.delete(codeNormalise);
+    console.log(`[SalonManager] Salon ${codeNormalise} supprimé par un administrateur.`);
+    return true;
+  }
+
   envoyerMessage({ code, socketId, texte }) {
     const codeNormalise = normaliserCode(code);
     const salon = this.salons.get(codeNormalise);

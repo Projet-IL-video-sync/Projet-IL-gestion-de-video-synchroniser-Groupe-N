@@ -52,6 +52,32 @@ io.use(async (socket, next) => {
   next();
 });
 
+function verifierCleAdmin(req, res, next) {
+  const cle = process.env.ADMIN_API_KEY;
+  if (!cle || req.get("x-admin-key") !== cle) {
+    return res.status(403).json({ message: "Accès refusé." });
+  }
+  next();
+}
+
+app.get("/admin/salons", verifierCleAdmin, (_req, res) => {
+  res.json(salonManager.listerSalons());
+});
+
+app.delete("/admin/salons/:code", verifierCleAdmin, (req, res) => {
+  const code = salonManager.normaliserCode(req.params.code);
+  if (!salonManager.supprimerSalon(code)) {
+    return res.status(404).json({ message: "Salon introuvable." });
+  }
+
+  io.to(code).emit("salon_ferme", {
+    code,
+    message: "Le salon a été fermé par un administrateur.",
+  });
+  io.in(code).socketsLeave(code);
+  res.json({ ok: true });
+});
+
 function diffuserQuitter(socket, volontaire) {
   const sortie = salonManager.quitterSalon(socket.id, {
     volontaire,

@@ -49,3 +49,19 @@ L'application web est accessible sur `http://localhost:3000` et le serveur temps
 Pour arrêter le serveur de développement :
 
 `Ctrl + C`
+
+## Administration de la plateforme
+
+Ajouter dans `.env` une clé partagée entre Next.js et le serveur temps réel :
+
+`ADMIN_API_KEY="une-longue-chaine-aleatoire"`
+
+Appliquer le schéma (ajout de la colonne `role`) :
+
+`npm run db:push`
+
+Donner le rôle administrateur à un compte existant (via `npm run db:studio` ou en SQL) :
+
+`UPDATE "user" SET role = 'ADMIN' WHERE username = 'mon_pseudo';`
+
+Le panneau est ensuite accessible sur `http://localhost:3000/admin`.

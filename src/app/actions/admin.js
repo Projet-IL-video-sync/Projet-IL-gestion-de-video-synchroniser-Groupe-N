@@ -1,266 +1,77 @@
-
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { revalidatePath } from "next/cache";
 
-async function verifyAdmin() {
-  const sessionUser = await getCurrentUser();
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:4000";
 
-  if (!sessionUser?.id) {
-    return {
-      authorized: false,
-      error: "Non connecté. Veuillez vous identifier.",
-    };
-  }
+async function getAdmin() {
+  const user = await getCurrentUser();
+  return user?.role === "ADMIN" ? user : null;
+}
 
-  const dbUser = await prisma.user.findUnique({
-    where: { id: sessionUser.id },
-    select: {
-      id: true,
-      role: true,
-      username: true,
-    },
+async function appelerServeurSalons(chemin, methode = "GET") {
+  const reponse = await fetch(`${SOCKET_URL}${chemin}`, {
+    method: methode,
+    headers: { "x-admin-key": process.env.ADMIN_API_KEY || "" },
+    cache: "no-store",
   });
-
-  if (!dbUser || dbUser.role !== "ADMIN") {
-    return {
-      authorized: false,
-      error: "Accès refusé : privilèges administrateur requis.",
-    };
+  if (!reponse.ok) {
+    throw new Error(`Serveur temps réel : ${reponse.status}`);
   }
-
-  return {
-    authorized: true,
-    adminId: dbUser.id,
-  };
+  return reponse.json();
 }
 
-export async function getAllUsers() {
-  const check = await verifyAdmin();
-
-  if (!check.authorized) {
-    return {
-      success: false,
-      error: check.error,
-    };
-  }
+export async function getActiveRooms() {
+  if (!(await getAdmin())) return [];
 
   try {
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        role: true,
-        created_at: true,
-        _count: {
-          select: {
-            room: true,
-            message: true,
-          },
-        },
-      },
-      orderBy: {
-        created_at: "desc",
-      },
-    });
-
-    return {
-      success: true,
-      users,
-    };
+    return await appelerServeurSalons("/admin/salons");
   } catch (error) {
-    console.error("Erreur getAllUsers :", error);
-
-    return {
-      success: false,
-      error: "Impossible de récupérer les utilisateurs.",
-    };
+    console.error("Erreur getActiveRooms :", error);
+    return null;
   }
 }
 
-export async function deleteUserByAdmin(userId) {
-  const check = await verifyAdmin();
+export async function deleteUserByAdmin(formData) {
+  const admin = await getAdmin();
+  const userId = String(formData.get("userId") || "");
 
-  if (!check.authorized) {
-    return {
-      success: false,
-      error: check.error,
-    };
-  }
-
-  if (typeof userId !== "string" || !userId.trim()) {
-    return {
-      success: false,
-      error: "Identifiant utilisateur invalide.",
-    };
-  }
-
-  if (userId === check.adminId) {
-    return {
-      success: false,
-      error: "Vous ne pouvez pas supprimer votre propre compte admin depuis ce panneau.",
-    };
-  }
+  if (!admin || !userId || userId === admin.id) return;
 
   try {
-    await prisma.user.delete({
-      where: { id: userId },
-    });
-
-    revalidatePath("/admin");
-
-    return {
-      success: true,
-    };
+    await prisma.user.delete({ where: { id: userId } });
   } catch (error) {
     console.error("Erreur deleteUserByAdmin :", error);
-
-    return {
-      success: false,
-      error: "Erreur lors de la suppression de l'utilisateur.",
-    };
   }
+  revalidatePath("/admin");
 }
 
-export async function updateUserRole(userId, newRole) {
-  const check = await verifyAdmin();
+export async function updateUserRole(formData) {
+  const admin = await getAdmin();
+  const userId = String(formData.get("userId") || "");
+  const role = String(formData.get("role") || "");
 
-  if (!check.authorized) {
-    return {
-      success: false,
-      error: check.error,
-    };
-  }
-
-  if (typeof userId !== "string" || !userId.trim()) {
-    return {
-      success: false,
-      error: "Identifiant utilisateur invalide.",
-    };
-  }
-
-  if (!["USER", "ADMIN"].includes(newRole)) {
-    return {
-      success: false,
-      error: "Rôle invalide.",
-    };
-  }
-
-  if (userId === check.adminId && newRole !== "ADMIN") {
-    return {
-      success: false,
-      error: "Vous ne pouvez pas révoquer vos propres droits administrateur.",
-    };
-  }
+  if (!admin || !userId || userId === admin.id || !["USER", "ADMIN"].includes(role)) return;
 
   try {
-    const updated = await prisma.user.update({
-      where: { id: userId },
-      data: { role: newRole },
-      select: {
-        id: true,
-        username: true,
-        role: true,
-      },
-    });
-
-    revalidatePath("/admin");
-
-    return {
-      success: true,
-      user: updated,
-    };
+    await prisma.user.update({ where: { id: userId }, data: { role } });
   } catch (error) {
     console.error("Erreur updateUserRole :", error);
-
-    return {
-      success: false,
-      error: "Erreur lors de la modification du rôle.",
-    };
   }
+  revalidatePath("/admin");
 }
 
-export async function getAllRooms() {
-  const check = await verifyAdmin();
+export async function deleteRoomByAdmin(formData) {
+  const code = String(formData.get("code") || "");
 
-  if (!check.authorized) {
-    return {
-      success: false,
-      error: check.error,
-    };
-  }
+  if (!(await getAdmin()) || !code) return;
 
   try {
-    const rooms = await prisma.room.findMany({
-      include: {
-        user: {
-          select: {
-            id: true,
-            username: true,
-            email: true,
-          },
-        },
-        _count: {
-          select: {
-            message: true,
-          },
-        },
-      },
-      orderBy: {
-        created_at: "desc",
-      },
-    });
-
-    return {
-      success: true,
-      rooms,
-    };
-  } catch (error) {
-    console.error("Erreur getAllRooms :", error);
-
-    return {
-      success: false,
-      error: "Impossible de récupérer les salons.",
-    };
-  }
-}
-
-export async function deleteRoomByAdmin(roomId) {
-  const check = await verifyAdmin();
-
-  if (!check.authorized) {
-    return {
-      success: false,
-      error: check.error,
-    };
-  }
-
-  if (typeof roomId !== "string" || !roomId.trim()) {
-    return {
-      success: false,
-      error: "Identifiant du salon invalide.",
-    };
-  }
-
-  try {
-    await prisma.room.delete({
-      where: { id: roomId },
-    });
-
-    revalidatePath("/admin");
-
-    return {
-      success: true,
-    };
+    await appelerServeurSalons(`/admin/salons/${encodeURIComponent(code)}`, "DELETE");
   } catch (error) {
     console.error("Erreur deleteRoomByAdmin :", error);
-
-    return {
-      success: false,
-      error: "Erreur lors de la suppression du salon.",
-    };
   }
+  revalidatePath("/admin");
 }
