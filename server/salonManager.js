@@ -3,6 +3,7 @@ const { contientEmoji } = require("../src/lib/emoji");
 
 const DEFAULT_MAX_PARTICIPANTS = 10;
 const ABSOLUTE_MAX_PARTICIPANTS = 50;
+const MIN_PARTICIPANTS = 2;
 const EMPTY_ROOM_GRACE_MS = 10000;
 const HOST_RECONNECT_GRACE_MS = 8000;
 const MAX_CHAT_HISTORY = 200;
@@ -57,14 +58,14 @@ class SalonManager {
       return `user-${String(userId).trim()}`;
     }
     if (clientId && String(clientId).trim()) {
-      return String(clientId).trim();
+      return `guest-${String(clientId).trim()}`;
     }
     return `socket-${fallbackSocketId}`;
   }
 
   serialiserParticipant(participant) {
     return {
-      clientId: participant.clientId,
+      id: participant.publicId,
       pseudo: participant.pseudo,
       isAdmin: Boolean(participant.isAdmin),
     };
@@ -75,7 +76,6 @@ class SalonManager {
       code: salon.code,
       nom: salon.nom,
       maxParticipants: salon.maxParticipants,
-      hostClientId: salon.hostClientId,
       participants: Array.from(salon.participants.values()).map((p) =>
         this.serialiserParticipant(p)
       ),
@@ -100,7 +100,7 @@ class SalonManager {
 
     const capaciteDemandee = Number.parseInt(maxParticipants, 10);
     const capaciteInitiale = Number.isFinite(capaciteDemandee)
-      ? Math.min(ABSOLUTE_MAX_PARTICIPANTS, Math.max(DEFAULT_MAX_PARTICIPANTS, capaciteDemandee))
+      ? Math.min(ABSOLUTE_MAX_PARTICIPANTS, Math.max(MIN_PARTICIPANTS, capaciteDemandee))
       : DEFAULT_MAX_PARTICIPANTS;
 
     const pseudoCompte = userId ? String(pseudo || "").trim().slice(0, 30) : "";
@@ -108,6 +108,7 @@ class SalonManager {
 
     const participant = {
       clientId: effectiveClientId,
+      publicId: randomUUID(),
       socketIds: new Set([socketId]),
       userId: userId ? String(userId) : null,
       pseudo: effectivePseudo,
@@ -194,6 +195,7 @@ class SalonManager {
     const effectivePseudo = pseudoDemande || this.genererPseudoInvite(salon);
     const participant = {
       clientId: effectiveClientId,
+      publicId: randomUUID(),
       socketIds: new Set([socketId]),
       userId: userId ? String(userId) : null,
       pseudo: effectivePseudo,
@@ -350,7 +352,7 @@ class SalonManager {
     const maintenant = Date.now();
     const messageObjet = {
       id: randomUUID(),
-      clientId: participant.clientId,
+      auteurId: participant.publicId,
       pseudo: participant.pseudo,
       texte: texteNettoye,
       heure: new Date(maintenant).toLocaleTimeString("fr-FR", {

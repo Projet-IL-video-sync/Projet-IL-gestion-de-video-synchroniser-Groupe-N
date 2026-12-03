@@ -1,46 +1,57 @@
-"use server";
+'use server';
 
-import bcrypt from "bcryptjs";
-import {prisma} from "@/lib/prisma";
-import {getCurrentUser} from "@/lib/auth";
-import {cookies} from "next/headers";
+import bcrypt from 'bcryptjs';
+import { revalidatePath } from 'next/cache';
+import { prisma } from '@/lib/prisma';
+import { getCurrentUser, destroySession } from '@/lib/auth';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SALT_ROUNDS = 10;
 
 export async function updateProfile(formData) {
     const user = await getCurrentUser();
 
     if (!user || !user.id) {
-        return {success: false, error: "Non autorisé. Veuillez vous connecter."};
+        return { success: false, error: 'Non autorisé. Veuillez vous connecter.' };
     }
 
-    const username = formData.get("username")?.trim();
-    const email = formData.get("email")?.trim().toLowerCase();
-    const currentPassword = formData.get("currentPassword");
-    const newPassword = formData.get("newPassword");
+    const username = String(formData.get('username') || '').trim();
+    const email = String(formData.get('email') || '').trim().toLowerCase();
+    const currentPassword = String(formData.get('currentPassword') || '');
+    const newPassword = String(formData.get('newPassword') || '');
+
+    if (username && (username.length < 3 || username.length > 50)) {
+        return { success: false, error: 'Le pseudo doit contenir entre 3 et 50 caractères.' };
+    }
+
+    if (email && (email.length > 120 || !EMAIL_REGEX.test(email))) {
+        return { success: false, error: 'Adresse e-mail invalide.' };
+    }
 
     try {
         const currentUser = await prisma.user.findUnique({
-            where: {id: user.id},
+            where: { id: user.id },
         });
 
         if (!currentUser) {
-            return {success: false, error: "Utilisateur introuvable"};
+            return { success: false, error: 'Utilisateur introuvable.' };
         }
 
         if (username && username !== currentUser.username) {
             const existingUsername = await prisma.user.findUnique({
-                where: {username},
+                where: { username },
             });
             if (existingUsername) {
-                return {success: false, error: "Pseudo déjà utilisé"};
+                return { success: false, error: 'Ce pseudo est déjà utilisé.' };
             }
         }
 
         if (email && email !== currentUser.email) {
             const existingEmail = await prisma.user.findUnique({
-                where: {email},
+                where: { email },
             });
             if (existingEmail) {
-                return {success: false, error: "Email déjà utilisé"};
+                return { success: false, error: 'Cet e-mail est déjà utilisé.' };
             }
         }
 
@@ -52,31 +63,40 @@ export async function updateProfile(formData) {
             if (!currentPassword) {
                 return {
                     success: false,
-                    error: "Le mot de passe actuel est requis pour le modifier",
+                    error: 'Le mot de passe actuel est requis pour le modifier.',
+                };
+            }
+
+            if (newPassword.length < 8) {
+                return {
+                    success: false,
+                    error: 'Le nouveau mot de passe doit contenir au moins 8 caractères.',
                 };
             }
 
             const isMatch = await bcrypt.compare(currentPassword, currentUser.password);
             if (!isMatch) {
-                return {success: false, error: "Le mot de passe actuel est incorrect"};
+                return { success: false, error: 'Le mot de passe actuel est incorrect.' };
             }
 
-            const saltRounds = 10;
-            dataToUpdate.password = await bcrypt.hash(newPassword, saltRounds);
+            dataToUpdate.password = await bcrypt.hash(newPassword, SALT_ROUNDS);
         }
 
         const updatedUser = await prisma.user.update({
-            where: {id: user.id},
+            where: { id: user.id },
             data: dataToUpdate,
-            select: {id: true, username: true, email: true},
+            select: { id: true, username: true, email: true },
         });
 
-        return {success: true, user: updatedUser};
+        revalidatePath('/profile');
+        revalidatePath('/');
+
+        return { success: true, user: updatedUser };
     } catch (error) {
-        console.error("Erreur updateProfile :", error);
+        console.error('Erreur updateProfile :', error);
         return {
             success: false,
-            error: "Une erreur est survenue lors de la mise à jour.",
+            error: 'Une erreur est survenue lors de la mise à jour.',
         };
     }
 }
@@ -85,23 +105,22 @@ export async function deleteProfile() {
     const user = await getCurrentUser();
 
     if (!user?.id) {
-        return {success: false, error: "Non autorisé"};
+        return { success: false, error: 'Non autorisé.' };
     }
 
     try {
         await prisma.user.delete({
-            where: {id: user.id},
+            where: { id: user.id },
         });
 
-        const cookieStore = await cookies();
-        cookieStore.delete("session_user_id");
+        await destroySession();
 
-        return {success: true};
+        return { success: true };
     } catch (error) {
-        console.error("Erreur deleteAccount :", error);
+        console.error('Erreur deleteProfile :', error);
         return {
             success: false,
-            error: "Erreur lors de la suppression définitive du compte",
+            error: 'Erreur lors de la suppression définitive du compte.',
         };
     }
 }

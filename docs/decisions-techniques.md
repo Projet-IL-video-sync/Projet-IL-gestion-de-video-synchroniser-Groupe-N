@@ -1,49 +1,25 @@
 # Décisions techniques
 
-## Next.js
+## Next.js (App Router)
 
-Next.js a été choisi comme framework principal du projet.
-
-Il permet de développer l'application avec React tout en fournissant une structure pour les pages, le routage et les fonctionnalités côté serveur.
-
-Le projet utilise l'App Router de Next.js.
+Next.js a été choisi comme framework principal du projet afin de regrouper l'interface React, le routage via `src/app` et la logique serveur (Server Components et Server Actions pour l'authentification et la gestion du profil).
 
 ## JavaScript
 
-Le projet utilise JavaScript plutôt que TypeScript.
+Le projet utilise JavaScript (`.js` / `.jsx`) plutôt que TypeScript afin de faciliter la prise en main par l'ensemble du groupe.
 
-Ce choix permet de limiter la complexité technique et de faciliter la prise en main du projet par l'ensemble du groupe, les niveaux en développement pouvant être différents.
+## PostgreSQL et Prisma
 
-Les fichiers contenant du JSX utilisent l'extension `.jsx`.
+PostgreSQL est utilisé comme système de gestion de base de données relationnelle (compatible avec le serveur pédagogique de l'université). Prisma v5 sert d'ORM pour typer les requêtes, centraliser le schéma dans `prisma/schema.prisma` et gérer les relations entre utilisateurs, salons, playlists et messages.
 
-## React
+## Authentification et Sécurité (bcryptjs & HMAC)
 
-React est utilisé pour construire l'interface utilisateur de l'application.
+Les mots de passe ne sont jamais stockés en clair : ils sont hachés avec `bcryptjs` (facteur de coût 10) lors de l'inscription et de la modification du profil. Les sessions utilisateurs reposent sur un cookie `httpOnly` signé en HMAC-SHA256 côté serveur pour empêcher toute falsification ou usurpation d'identité.
 
-L'interface sera composée de composants réutilisables afin de faciliter l'organisation et la maintenance du code.
+## Socket.IO
 
-## Tailwind CSS
+Un serveur Node.js / Express dédié utilisant Socket.IO assure la synchronisation temps réel des salons et la messagerie instantanée.
 
-Tailwind CSS est utilisé pour la mise en forme de l'interface.
+## Tailwind CSS et ESLint
 
-Il permet de définir les styles directement dans les composants et d'éviter de multiplier les fichiers CSS pour les différents éléments de l'application.
-
-## ESLint
-
-ESLint est utilisé pour analyser le code JavaScript et détecter certaines erreurs ou pratiques problématiques.
-
-Il permet également de conserver une certaine cohérence dans le code du projet.
-
-## App Router
-
-Le projet utilise l'App Router fourni par Next.js.
-
-Les différentes pages de l'application seront organisées à partir de l'arborescence du dossier `src/app`.
-
-## React Compiler
-
-Le React Compiler n'est pas activé actuellement.
-
-Ce choix permet de conserver une configuration simple pendant la phase initiale du développement.
-
-Son utilisation pourra être réévaluée ultérieurement si elle présente un intérêt pour le projet.
+Tailwind CSS est utilisé pour styliser directement les composants React, et ESLint garantit la cohérence du code sur le dépôt.

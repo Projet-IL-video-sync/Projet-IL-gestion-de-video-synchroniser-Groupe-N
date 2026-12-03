@@ -14,15 +14,15 @@ model message {
   content     String
   created_at  DateTime @default(now()) @db.Timestamp(6)
   sender_name String?  @db.VarChar(50)
-  room        room     @relation(fields: [room_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_message_room")
-  user        user     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_message_user")
+  room        room     @relation(fields: [room_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_room")
+  user        user     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_user")
 }
 
 model playlist {
   id            String          @id @default(uuid()) @db.Uuid
   room_id       String          @unique @db.Uuid
   created_at    DateTime        @default(now()) @db.Timestamp(6)
-  room          room            @relation(fields: [room_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_playlist_room")
+  room          room            @relation(fields: [room_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_playlist_room")
   playlist_item playlist_item[]
 }
 
@@ -35,7 +35,7 @@ model playlist_item {
   video_id    String   @db.VarChar(50)
   title       String   @db.VarChar(255)
   added_by    String?  @db.VarChar(50)
-  playlist    playlist @relation(fields: [playlist_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_playlist_item_playlist")
+  playlist    playlist @relation(fields: [playlist_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_playlist_item_playlist")
 }
 
 model room {
@@ -49,7 +49,7 @@ model room {
   name             String    @db.VarChar(100)
   message          message[]
   playlist         playlist?
-  user             user      @relation(fields: [host_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_room_host")
+  user             user      @relation(fields: [host_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_room_host")
 }
 
 model user {
