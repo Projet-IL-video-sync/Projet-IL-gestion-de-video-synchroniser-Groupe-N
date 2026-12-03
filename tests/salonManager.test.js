@@ -54,3 +54,27 @@ test("le message porte l'identifiant public de l'auteur", () => {
   assert.strictEqual(resultat.message.auteurId, participant.id);
   assert.strictEqual(resultat.message.clientId, undefined);
 });
+
+test("l'administrateur voit les salons actifs sans identifiant privé", () => {
+  const { salon } = creer("hote-5", { userId: "3f2b8c1e-9d4a-4c6b-8e2f-1a2b3c4d5e70", pseudo: "Bob" });
+
+  const ligne = salonManager.listerSalons().find((s) => s.code === salon.code);
+
+  assert.deepStrictEqual(ligne, {
+    code: salon.code,
+    nom: "Salon test",
+    participants: 1,
+    maxParticipants: 10,
+    hote: "Bob",
+    messages: 0,
+  });
+});
+
+test("un salon supprimé par l'administrateur disparaît", () => {
+  const { salon } = creer("hote-6");
+
+  assert.strictEqual(salonManager.supprimerSalon(salon.code.toLowerCase()), true);
+  assert.strictEqual(salonManager.salons.has(salon.code), false);
+  assert.strictEqual(salonManager.getCodePourSocket("socket-hote-6"), null);
+  assert.strictEqual(salonManager.supprimerSalon(salon.code), false);
+});
