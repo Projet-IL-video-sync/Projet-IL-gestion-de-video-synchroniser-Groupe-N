@@ -6,6 +6,7 @@ import {
   buildClientIdentity,
   ensureSocketConnected,
   getSocket,
+  getSocketPourUtilisateur,
   saveGuestPseudo,
 } from "@/lib/socket";
 
@@ -52,6 +53,7 @@ export default function HomeForms({ currentUser = null }) {
     setIsCreating(true);
 
     try {
+      getSocketPourUtilisateur(currentUser?.id ?? null);
       const socket = await ensureSocketConnected();
       const identity = buildClientIdentity(currentUser);
 
@@ -132,7 +134,7 @@ export default function HomeForms({ currentUser = null }) {
         />
 
         <div className="flex items-center justify-between gap-3 text-xs text-gray-300">
-          <label htmlFor="max-participants">Capacité (jusqu'a 50 utilisateurs) :</label>
+          <label htmlFor="max-participants">Capacité (jusqu&apos;à 50 utilisateurs) :</label>
           <input
             id="max-participants"
             type="number"

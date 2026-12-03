@@ -1,35 +1,46 @@
 import Link from 'next/link';
-import { registerUser } from '@/app/actions/auth';
+import { redirect } from 'next/navigation';
+import { getCurrentUser } from '@/lib/auth';
+import RegisterForm from './RegisterForm';
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+    const user = await getCurrentUser();
+
+    if (user) {
+        redirect('/');
+    }
+
     return (
-        <main className="max-w-md mx-auto mt-12 p-6 bg-white border rounded shadow-sm text-gray-800">
-            <h1 className="text-2xl font-bold mb-6 text-gray-900">Inscription</h1>
-
-            <form action={registerUser} className="space-y-4">
-                <div>
-                    <label className="block text-sm font-medium mb-1 text-gray-700">Pseudo</label>
-                    <input name="username" type="text" required className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <main className="flex min-h-screen flex-col items-center justify-center bg-gray-950 text-white p-4">
+            <div className="w-full max-w-md bg-gray-900 border border-gray-800 rounded-lg p-6 shadow-md">
+                <div className="mb-6">
+                    <Link href="/" className="text-xs text-gray-400 hover:text-white">
+                        &larr; Retour à l&apos;accueil
+                    </Link>
+                    <h1 className="text-2xl font-bold mt-2">Inscription</h1>
+                    <p className="text-sm text-gray-400 mt-1">
+                        Créez votre compte pour rejoindre ou animer un salon.
+                    </p>
                 </div>
 
-                <div>
-                    <label className="block text-sm font-medium mb-1 text-gray-700">E-mail</label>
-                    <input name="email" type="email" required className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                </div>
+                <RegisterForm />
 
-                <div>
-                    <label className="block text-sm font-medium mb-1 text-gray-700">Mot de passe</label>
-                    <input name="password" type="password" required className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                </div>
+                <p className="mt-4 text-xs text-gray-500">
+                    Seuls votre pseudo, votre e-mail et votre mot de passe (haché) sont conservés.
+                    Voir la{' '}
+                    <Link href="/confidentialite" className="underline hover:text-gray-300">
+                        politique de confidentialité
+                    </Link>
+                    .
+                </p>
 
-                <button type="submit" className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 transition">
-                    S'inscrire
-                </button>
-            </form>
-
-            <p className="mt-4 text-sm text-center text-gray-600">
-                Déjà un compte ? <Link href="/login" className="text-blue-600 underline">Se connecter</Link>
-            </p>
+                <p className="mt-5 text-sm text-center text-gray-400">
+                    Déjà un compte ?{' '}
+                    <Link href="/login" className="text-blue-400 hover:text-blue-300 underline">
+                        Se connecter
+                    </Link>
+                </p>
+            </div>
         </main>
     );
 }

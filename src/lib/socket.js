@@ -8,6 +8,7 @@ const GUEST_ID_KEY = "watchparty_guest_id";
 const GUEST_PSEUDO_KEY = "watchparty_guest_pseudo";
 
 let socketInstance = null;
+let socketUserId = null;
 
 //Retourne l'instance Socket.IO unique coté navigateur afin de conserverla connexion 
 
@@ -15,10 +16,20 @@ export function getSocket() {
   if (!socketInstance) {
     socketInstance = io(SOCKET_URL, {
       autoConnect: false,
+      withCredentials: true,
       transports: ["websocket", "polling"],
     });
   }
   return socketInstance;
+}
+
+export function getSocketPourUtilisateur(userId) {
+  const socket = getSocket();
+  if (socketUserId !== userId) {
+    socket.disconnect();
+    socketUserId = userId;
+  }
+  return socket;
 }
 
 //Connecte le socket si nécessaire et résout une fois connecté
@@ -86,17 +97,12 @@ export function saveGuestPseudo(pseudo) {
 //construit l'identité envoyée au serveur Socket.IO pour les invités et non
  
 export function buildClientIdentity(currentUser) {
-  if (currentUser && currentUser.id) {
-    return {
-      clientId: `user-${currentUser.id}`,
-      userId: currentUser.id,
-      pseudo: currentUser.username,
-    };
+  if (currentUser?.id) {
+    return {};
   }
 
   return {
     clientId: getOrCreateGuestId(),
-    userId: null,
     pseudo: getSavedGuestPseudo(),
   };
 }
