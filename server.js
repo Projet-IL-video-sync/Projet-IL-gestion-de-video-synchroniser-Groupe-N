@@ -42,15 +42,17 @@ function isValidVideoId(id) {
     return typeof id === 'string' && /^[\w-]{11}$/.test(id);
 }
 
-function isValidPosition(id) {
+function isValidPosition(p) {
     return typeof p === 'number' && Number.isFinite(p) && p >= 0;
 }
 
 io.on('connection', function (socket) {
     
     socket.emit('sync:state', snapshot());
+    console.log('Client connecté :', socket.id);
 
     socket.on('sync:change', function (data) {
+        console.log('Reçu sync:play :', data);
         const videoId = data && data.videoId;
 
         if (!isValidVideoId(videoId)) return;
@@ -64,6 +66,8 @@ io.on('connection', function (socket) {
     });
 
     socket.on('sync:play', function (data) {
+
+        console.log('Reçu sync:play :', data);
         const position = data && data.position;
 
         if (!isValidPosition(position)) return;
