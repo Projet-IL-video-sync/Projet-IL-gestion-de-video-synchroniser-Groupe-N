@@ -1,3 +1,4 @@
+const { performance } = require('node:perf_hooks');
 const socket = io();
 
 let player = null;
@@ -56,7 +57,7 @@ function runRemote(fn) {
 
 function applyState(s) {
     lastState = s;
-    lastStateReceivedAt = Date.now();
+    lastStateReceivedAt = performance.now();
     if (!playerReady) return;
 
     runRemote(() => {
@@ -82,7 +83,7 @@ function applyState(s) {
 function expectedPosition() {
     if (!lastState) return 0;
     if (lastState.status !== 'playing') return lastState.position;
-    return lastState.position + (Date.now() - lastStateReceivedAt) / 1000;
+    return lastState.position + (performance.now() - lastStateReceivedAt) / 1000;
 }
 
 function onPlayerStateChange(event) {
@@ -97,9 +98,15 @@ function onPlayerStateChange(event) {
 }
 
 setInterval(() => {
-    if (!playerReady || !lastState || applyingRemote) return;
-    if (lastState.status !== 'playing') return;
-    if (player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+    if (!playerReady || !lastState || applyingRemote){
+        return;
+    }
+    if (lastState.status !== 'playing') {
+        return;
+    }
+    if (player.getPlayerState() !== YT.PlayerState.PLAYING){
+        return;
+    }
 
     const drift = Math.abs(player.getCurrentTime() - expectedPosition());
     if (drift > 2) {
