@@ -12,7 +12,7 @@ const io = new Server(server);
 const { performance } = require('node:perf_hooks');
 
 const state = {
-    videoId: 'M7lc1UVf-VE',
+    videoId: 'M-ugG6A03jA',
     status: 'paused',
     position: 0,
     updatedAt: performance.now()

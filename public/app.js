@@ -1,4 +1,3 @@
-const { performance } = require('node:perf_hooks');
 const socket = io();
 
 let player = null;
