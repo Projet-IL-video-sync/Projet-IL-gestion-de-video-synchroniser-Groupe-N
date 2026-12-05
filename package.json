@@ -23,7 +23,8 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "socket.io": "^4.8.4",
-    "socket.io-client": "^4.8.4"
+    "socket.io-client": "^4.8.4",
+    "sweetalert2": "^11.26.26"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
