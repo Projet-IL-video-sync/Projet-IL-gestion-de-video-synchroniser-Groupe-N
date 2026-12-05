@@ -19,6 +19,11 @@ export async function updateProfile(formData) {
     const email = String(formData.get('email') || '').trim().toLowerCase();
     const currentPassword = String(formData.get('currentPassword') || '');
     const newPassword = String(formData.get('newPassword') || '');
+    const confirmNewPassword = String(formData.get('confirmNewPassword') || '');
+
+    if (newPassword !== confirmNewPassword) {
+        return { success: false, error: 'Les deux nouveaux mots de passe ne correspondent pas.' };
+    }
 
     if (username && (username.length < 3 || username.length > 50)) {
         return { success: false, error: 'Le pseudo doit contenir entre 3 et 50 caractères.' };
@@ -101,14 +106,27 @@ export async function updateProfile(formData) {
     }
 }
 
-export async function deleteProfile() {
+export async function deleteProfile(password) {
     const user = await getCurrentUser();
 
     if (!user?.id) {
         return { success: false, error: 'Non autorisé.' };
     }
 
+    if (typeof password !== 'string' || !password) {
+        return { success: false, error: 'Le mot de passe est obligatoire.' };
+    }
+
     try {
+        const compte = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: { password: true },
+        });
+
+        if (!compte || !(await bcrypt.compare(password, compte.password))) {
+            return { success: false, error: 'Mot de passe incorrect, compte non supprimé.' };
+        }
+
         await prisma.user.delete({
             where: { id: user.id },
         });
