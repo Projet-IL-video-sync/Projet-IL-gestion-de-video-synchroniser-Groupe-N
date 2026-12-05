@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordInput from '@/components/PasswordInput';
 import { useActionState } from 'react';
 import { loginUser } from '@/app/actions/auth';
 
@@ -33,10 +34,9 @@ export default function LoginForm() {
                 <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1">
                     Mot de passe
                 </label>
-                <input
+                <PasswordInput
                     id="password"
                     name="password"
-                    type="password"
                     required
                     autoComplete="current-password"
                     className="w-full bg-gray-800 border border-gray-700 p-2.5 rounded text-sm text-white focus:outline-none focus:border-blue-500"
