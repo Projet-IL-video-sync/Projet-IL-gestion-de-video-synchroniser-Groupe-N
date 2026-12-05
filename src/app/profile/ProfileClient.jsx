@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import PasswordInput from '@/components/PasswordInput';
+import { confirmer, demanderMotDePasse } from '@/lib/confirmation';
 import { updateProfile, deleteProfile } from '@/app/actions/user';
+
+const CHAMP = 'w-full bg-gray-800 border border-gray-700 p-2.5 rounded text-sm text-white focus:outline-none focus:border-blue-500';
 
 export default function ProfileClient({ user }) {
     const router = useRouter();
@@ -10,7 +14,39 @@ export default function ProfileClient({ user }) {
     const [isSaving, setIsSaving] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    async function handleUpdate(formData) {
+    async function handleUpdate(event) {
+        event.preventDefault();
+        setStatus({ type: '', text: '' });
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+
+        const username = String(formData.get('username') || '').trim();
+        const email = String(formData.get('email') || '').trim().toLowerCase();
+        const newPassword = String(formData.get('newPassword') || '');
+        const confirmNewPassword = String(formData.get('confirmNewPassword') || '');
+
+        if (newPassword !== confirmNewPassword) {
+            setStatus({ type: 'error', text: 'Les deux nouveaux mots de passe ne correspondent pas.' });
+            return;
+        }
+
+        const changements = [];
+        if (username !== user.username) changements.push('le pseudo');
+        if (email !== user.email) changements.push("l'adresse e-mail");
+        if (newPassword) changements.push('le mot de passe');
+
+        if (changements.length === 0) {
+            setStatus({ type: 'info', text: 'Aucune modification à enregistrer.' });
+            return;
+        }
+
+        const ok = await confirmer({
+            titre: 'Enregistrer les modifications ?',
+            texte: `Vous allez modifier ${changements.join(', ')}.`,
+            bouton: 'Enregistrer',
+        });
+        if (!ok) return;
+
         setIsSaving(true);
         setStatus({ type: 'info', text: 'Mise à jour en cours...' });
 
@@ -18,22 +54,28 @@ export default function ProfileClient({ user }) {
         setIsSaving(false);
 
         if (res?.success) {
+            for (const nom of ['currentPassword', 'newPassword', 'confirmNewPassword']) {
+                form.elements[nom].value = '';
+            }
             setStatus({ type: 'success', text: 'Profil mis à jour avec succès.' });
+            router.refresh();
         } else {
             setStatus({ type: 'error', text: res?.error || 'Échec de la mise à jour.' });
         }
     }
 
     async function handleDelete() {
-        const isConfirmed = window.confirm(
-            'Confirmer la suppression définitive du compte ?'
-        );
-        if (!isConfirmed) return;
+        const password = await demanderMotDePasse({
+            titre: 'Supprimer définitivement le compte ?',
+            texte: 'Cette action est irréversible. Saisissez votre mot de passe pour confirmer.',
+            bouton: 'Supprimer mon compte',
+        });
+        if (!password) return;
 
         setIsDeleting(true);
         setStatus({ type: 'info', text: 'Suppression en cours...' });
 
-        const res = await deleteProfile();
+        const res = await deleteProfile(password);
 
         if (res?.success) {
             router.push('/login');
@@ -48,6 +90,7 @@ export default function ProfileClient({ user }) {
         <div className="space-y-6">
             {status.text && (
                 <div
+                    role="status"
                     className={`p-3 rounded text-sm border ${
                         status.type === 'error'
                             ? 'bg-red-950/70 border-red-800 text-red-200'
@@ -60,7 +103,7 @@ export default function ProfileClient({ user }) {
                 </div>
             )}
 
-            <form action={handleUpdate} className="space-y-4">
+            <form onSubmit={handleUpdate} className="space-y-4">
                 <div>
                     <label htmlFor="username" className="block text-sm font-medium text-gray-300 mb-1">
                         Pseudo
@@ -73,7 +116,7 @@ export default function ProfileClient({ user }) {
                         minLength={3}
                         maxLength={50}
                         defaultValue={user?.username || ''}
-                        className="w-full bg-gray-800 border border-gray-700 p-2.5 rounded text-sm text-white focus:outline-none focus:border-blue-500"
+                        className={CHAMP}
                     />
                 </div>
 
@@ -88,7 +131,7 @@ export default function ProfileClient({ user }) {
                         required
                         maxLength={120}
                         defaultValue={user?.email || ''}
-                        className="w-full bg-gray-800 border border-gray-700 p-2.5 rounded text-sm text-white focus:outline-none focus:border-blue-500"
+                        className={CHAMP}
                     />
                 </div>
 
@@ -100,12 +143,11 @@ export default function ProfileClient({ user }) {
                         <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-300 mb-1">
                             Mot de passe actuel
                         </label>
-                        <input
-                            type="password"
+                        <PasswordInput
                             id="currentPassword"
                             name="currentPassword"
                             autoComplete="current-password"
-                            className="w-full bg-gray-800 border border-gray-700 p-2 rounded text-sm text-white focus:outline-none focus:border-blue-500"
+                            className={CHAMP}
                         />
                     </div>
 
@@ -113,13 +155,25 @@ export default function ProfileClient({ user }) {
                         <label htmlFor="newPassword" className="block text-sm font-medium text-gray-300 mb-1">
                             Nouveau mot de passe (8 caractères min.)
                         </label>
-                        <input
-                            type="password"
+                        <PasswordInput
                             id="newPassword"
                             name="newPassword"
                             minLength={8}
                             autoComplete="new-password"
-                            className="w-full bg-gray-800 border border-gray-700 p-2 rounded text-sm text-white focus:outline-none focus:border-blue-500"
+                            className={CHAMP}
+                        />
+                    </div>
+
+                    <div>
+                        <label htmlFor="confirmNewPassword" className="block text-sm font-medium text-gray-300 mb-1">
+                            Confirmer le nouveau mot de passe
+                        </label>
+                        <PasswordInput
+                            id="confirmNewPassword"
+                            name="confirmNewPassword"
+                            minLength={8}
+                            autoComplete="new-password"
+                            className={CHAMP}
                         />
                     </div>
                 </fieldset>
