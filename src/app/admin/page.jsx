@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import {
   deleteRoomByAdmin,
   deleteUserByAdmin,
@@ -117,9 +118,14 @@ export default async function AdminPage() {
                               <option value="USER">USER</option>
                               <option value="ADMIN">ADMIN</option>
                             </select>
-                            <button type="submit" className="text-purple-400 hover:text-purple-300 cursor-pointer">
+                            <ConfirmSubmitButton
+                              titre="Modifier le rôle ?"
+                              texte={`Le rôle de ${u.username} sera remplacé par celui sélectionné.`}
+                              bouton="Modifier"
+                              className="text-purple-400 hover:text-purple-300 cursor-pointer"
+                            >
                               Modifier
-                            </button>
+                            </ConfirmSubmitButton>
                           </form>
                         )}
                       </td>
@@ -132,9 +138,15 @@ export default async function AdminPage() {
                         {!estMoi && (
                           <form action={deleteUserByAdmin}>
                             <input type="hidden" name="userId" value={u.id} />
-                            <button type="submit" className="text-red-400 hover:text-red-300 cursor-pointer">
+                            <ConfirmSubmitButton
+                              titre="Supprimer ce compte ?"
+                              texte={`Le compte ${u.username} sera supprimé définitivement.`}
+                              bouton="Supprimer"
+                              danger
+                              className="text-red-400 hover:text-red-300 cursor-pointer"
+                            >
                               Supprimer
-                            </button>
+                            </ConfirmSubmitButton>
                           </form>
                         )}
                       </td>
@@ -194,9 +206,15 @@ export default async function AdminPage() {
                         </Link>
                         <form action={deleteRoomByAdmin}>
                           <input type="hidden" name="code" value={r.code} />
-                          <button type="submit" className="text-red-400 hover:text-red-300 cursor-pointer">
+                          <ConfirmSubmitButton
+                            titre="Fermer ce salon ?"
+                            texte={`Les ${r.participants} participant(s) de ${r.nom} seront déconnectés.`}
+                            bouton="Fermer le salon"
+                            danger
+                            className="text-red-400 hover:text-red-300 cursor-pointer"
+                          >
                             Fermer
-                          </button>
+                          </ConfirmSubmitButton>
                         </form>
                       </td>
                     </tr>
