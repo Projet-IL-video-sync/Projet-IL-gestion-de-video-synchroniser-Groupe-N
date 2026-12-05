@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordInput from '@/components/PasswordInput';
 import { useActionState } from 'react';
 import { registerUser } from '@/app/actions/auth';
 
@@ -51,10 +52,9 @@ export default function RegisterForm() {
                 <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1">
                     Mot de passe (8 caractères min.)
                 </label>
-                <input
+                <PasswordInput
                     id="password"
                     name="password"
-                    type="password"
                     required
                     minLength={8}
                     autoComplete="new-password"
@@ -66,10 +66,9 @@ export default function RegisterForm() {
                 <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-300 mb-1">
                     Confirmer le mot de passe
                 </label>
-                <input
+                <PasswordInput
                     id="confirmPassword"
                     name="confirmPassword"
-                    type="password"
                     required
                     minLength={8}
                     autoComplete="new-password"
