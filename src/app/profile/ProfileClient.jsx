@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import PasswordInput from '@/components/PasswordInput';
-import { confirmer, demanderMotDePasse } from '@/lib/confirmation';
+import { confirmer, demanderMotDePasse, toast } from '@/lib/confirmation';
 import { updateProfile, deleteProfile } from '@/app/actions/user';
 
 const CHAMP = 'w-full bg-gray-800 border border-gray-700 p-2.5 rounded text-sm text-white focus:outline-none focus:border-blue-500';
@@ -57,7 +57,8 @@ export default function ProfileClient({ user }) {
             for (const nom of ['currentPassword', 'newPassword', 'confirmNewPassword']) {
                 form.elements[nom].value = '';
             }
-            setStatus({ type: 'success', text: 'Profil mis à jour avec succès.' });
+            setStatus({ type: '', text: '' });
+            toast('Profil mis à jour');
             router.refresh();
         } else {
             setStatus({ type: 'error', text: res?.error || 'Échec de la mise à jour.' });
@@ -78,6 +79,7 @@ export default function ProfileClient({ user }) {
         const res = await deleteProfile(password);
 
         if (res?.success) {
+            toast('Compte supprimé');
             router.push('/login');
             router.refresh();
         } else {
@@ -94,8 +96,6 @@ export default function ProfileClient({ user }) {
                     className={`p-3 rounded text-sm border ${
                         status.type === 'error'
                             ? 'bg-red-950/70 border-red-800 text-red-200'
-                            : status.type === 'success'
-                            ? 'bg-green-950/70 border-green-800 text-green-200'
                             : 'bg-gray-800 border-gray-700 text-gray-200'
                     }`}
                 >
