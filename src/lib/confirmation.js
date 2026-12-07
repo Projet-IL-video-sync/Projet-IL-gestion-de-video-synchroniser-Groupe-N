@@ -40,3 +40,28 @@ export async function demanderMotDePasse({ titre, texte, bouton = "Confirmer" })
   });
   return resultat.isConfirmed ? resultat.value : null;
 }
+
+export async function alerte({ titre, texte, icone = "error", bouton = "OK" }) {
+  await Swal.fire({
+    ...THEME,
+    icon: icone,
+    title: titre,
+    text: texte,
+    confirmButtonText: bouton,
+    confirmButtonColor: "#2563eb",
+  });
+}
+
+export function toast(titre, icone = "success") {
+  Swal.fire({
+    background: THEME.background,
+    color: THEME.color,
+    toast: true,
+    position: "top-end",
+    icon: icone,
+    title: titre,
+    showConfirmButton: false,
+    timer: 2500,
+    timerProgressBar: true,
+  });
+}

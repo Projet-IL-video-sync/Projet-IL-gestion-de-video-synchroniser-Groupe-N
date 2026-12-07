@@ -7,6 +7,7 @@ import ChatPanel from "@/components/ChatPanel";
 import MemberList from "@/components/MemberList";
 import PlaylistManager from "@/components/PlaylistManager";
 import VideoPlayer from "@/components/VideoPlayer";
+import { alerte, confirmer, toast } from "@/lib/confirmation";
 import {
   buildClientIdentity,
   getSocket,
@@ -22,11 +23,21 @@ export default function RoomClient({ roomCode, currentUser = null }) {
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
   const [errorMessage, setErrorMessage] = useState("");
   const [chatError, setChatError] = useState("");
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let ignore = false;
     const socket = getSocketPourUtilisateur(currentUser?.id ?? null);
+    let alerteAffichee = false;
+
+    const quitterAvecAlerte = (titre, message) => {
+      setStatus("error");
+      setErrorMessage(message);
+      if (alerteAffichee) return;
+      alerteAffichee = true;
+      alerte({ titre, texte: message, bouton: "Retour à l'accueil" }).then(() => {
+        if (!ignore) router.push("/");
+      });
+    };
 
     const emitJoin = () => {
       const identity = buildClientIdentity(currentUser);
@@ -39,8 +50,10 @@ export default function RoomClient({ roomCode, currentUser = null }) {
         (reponse) => {
           if (ignore) return;
           if (!reponse || !reponse.succes) {
-            setStatus("error");
-            setErrorMessage(reponse?.message || "Impossible de rejoindre ce salon.");
+            quitterAvecAlerte(
+              "Accès au salon impossible",
+              reponse?.message || "Impossible de rejoindre ce salon."
+            );
             return;
           }
 
@@ -83,8 +96,7 @@ export default function RoomClient({ roomCode, currentUser = null }) {
 
     const onSalonFerme = (payload) => {
       if (ignore) return;
-      setStatus("error");
-      setErrorMessage(payload?.message || "Le salon a été fermé.");
+      quitterAvecAlerte("Salon fermé", payload?.message || "Le salon a été fermé.");
     };
 
     const onConnect = () => {
@@ -93,8 +105,8 @@ export default function RoomClient({ roomCode, currentUser = null }) {
 
     const onConnectError = () => {
       if (!ignore) {
-        setStatus("error");
-        setErrorMessage(
+        quitterAvecAlerte(
+          "Connexion perdue",
           "Connexion au serveur temps réel impossible. Vérifiez que le serveur Node.js est démarré sur le port 4000."
         );
       }
@@ -124,7 +136,7 @@ export default function RoomClient({ roomCode, currentUser = null }) {
       socket.off("connect", onConnect);
       socket.off("connect_error", onConnectError);
     };
-  }, [roomCode, currentUser]);
+  }, [roomCode, currentUser, router]);
 
   function handleSendMessage(texte) {
     setChatError("");
@@ -140,7 +152,14 @@ export default function RoomClient({ roomCode, currentUser = null }) {
     );
   }
 
-  function handleLeaveRoom() {
+  async function handleLeaveRoom() {
+    const ok = await confirmer({
+      titre: "Quitter le salon ?",
+      texte: "Vous pourrez le rejoindre plus tard avec son code.",
+      bouton: "Quitter",
+      danger: true,
+    });
+    if (!ok) return;
     const socket = getSocket();
     socket.emit("quitter_salon", () => {
       router.push("/");
@@ -149,9 +168,10 @@ export default function RoomClient({ roomCode, currentUser = null }) {
 
   function handleCopyCode() {
     if (!salon?.code || !navigator.clipboard) return;
-    navigator.clipboard.writeText(salon.code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard.writeText(salon.code).then(
+      () => toast("Code copié"),
+      () => toast("Copie impossible", "error")
+    );
   }
 
   if (status === "loading") {
@@ -202,13 +222,9 @@ export default function RoomClient({ roomCode, currentUser = null }) {
               type="button"
               onClick={handleCopyCode}
               title="Cliquer pour copier le code"
-              className={`text-xs px-2.5 py-1 rounded border font-mono cursor-pointer transition ${
-                copied
-                  ? "bg-green-950 border-green-700 text-green-300"
-                  : "bg-gray-800 hover:bg-gray-700 border-gray-600 text-gray-200"
-              }`}
+              className="text-xs px-2.5 py-1 rounded border font-mono cursor-pointer transition bg-gray-800 hover:bg-gray-700 border-gray-600 text-gray-200"
             >
-              {copied ? "✓ Code copié !" : `Code : ${salon.code}`}
+              Code : {salon.code}
             </button>
 
             {isAdmin && (
