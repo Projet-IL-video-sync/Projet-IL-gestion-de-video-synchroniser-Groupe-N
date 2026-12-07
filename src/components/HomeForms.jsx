@@ -9,6 +9,7 @@ import {
   getSocketPourUtilisateur,
   saveGuestPseudo,
 } from "@/lib/socket";
+import { alerte } from "@/lib/confirmation";
 
 export default function HomeForms({ currentUser = null }) {
   const router = useRouter();
@@ -68,7 +69,10 @@ export default function HomeForms({ currentUser = null }) {
           setIsCreating(false);
 
           if (!reponse || !reponse.succes) {
-            setError(reponse?.message || "Impossible de créer le salon.");
+            alerte({
+              titre: "Création du salon impossible",
+              texte: reponse?.message || "Impossible de créer le salon.",
+            });
             return;
           }
 
@@ -81,9 +85,10 @@ export default function HomeForms({ currentUser = null }) {
       );
     } catch {
       setIsCreating(false);
-      setError(
-        "Impossible de joindre le serveur temps réel (port 4000). Vérifiez qu'il est bien démarré."
-      );
+      alerte({
+        titre: "Serveur injoignable",
+        texte: "Impossible de joindre le serveur temps réel (port 4000). Vérifiez qu'il est bien démarré.",
+      });
     }
   }
 
