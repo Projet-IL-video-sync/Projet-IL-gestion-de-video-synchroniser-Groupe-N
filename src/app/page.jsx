@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth';
 import { logoutUser } from '@/app/actions/auth';
 import HomeForms from '@/components/HomeForms';
+import ConfirmSubmitButton from '@/components/ConfirmSubmitButton';
 
 export default async function Page() {
   const user = await getCurrentUser();
@@ -31,9 +32,13 @@ export default async function Page() {
             </Link>
 
             <form action={logoutUser}>
-              <button className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm cursor-pointer">
+              <ConfirmSubmitButton
+                titre="Se déconnecter ?"
+                bouton="Déconnexion"
+                className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm cursor-pointer"
+              >
                 Déconnexion
-              </button>
+              </ConfirmSubmitButton>
             </form>
           </>
         ) : (
