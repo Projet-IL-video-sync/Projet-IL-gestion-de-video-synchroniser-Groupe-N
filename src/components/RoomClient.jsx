@@ -244,7 +244,7 @@ export default function RoomClient({ roomCode, currentUser = null }) {
         </div>
 
         <div className="w-full max-w-3xl mx-auto">
-          <VideoPlayer videoId={salon.videoState?.videoId || null} />
+          <VideoPlayer socket={getSocket()} roomCode={salon.code} />
         </div>
         {/* durant le test
         <PlaylistManager items={salon.playlist || []} />
