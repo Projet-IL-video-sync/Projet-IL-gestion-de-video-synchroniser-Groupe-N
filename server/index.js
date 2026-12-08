@@ -6,6 +6,7 @@ const { PrismaClient } = require("@prisma/client");
 
 const salonManager = require("./salonManager");
 const { SESSION_COOKIE, verifySessionToken, lireCookie } = require("../src/lib/session");
+const registerVideoSync = require("./videoSync");
 
 const prisma = new PrismaClient();
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000";
@@ -102,7 +103,7 @@ function diffuserQuitter(socket, volontaire) {
 
 io.on("connection", (socket) => {
 
-  
+  registerVideoSync(io, socket);
   console.log(`[Socket.IO] Connexion : ${socket.id}`);
 
   socket.on("creer_salon", (data, ack) => {
