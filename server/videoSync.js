@@ -1,4 +1,7 @@
+const { randomUUID } = require("crypto");
+
 const videoStates = new Map();
+const MAX_PLAYLIST_SIZE = 100;
 
 function getOrCreateState(roomCode) {
   if (!videoStates.has(roomCode)) {
@@ -7,6 +10,7 @@ function getOrCreateState(roomCode) {
       status: "paused",
       position: 0,
       updatedAt: Date.now(),
+      playlist: [],
     });
   }
   return videoStates.get(roomCode);
@@ -73,6 +77,55 @@ function registerVideoSync(io, socket) {
     const state = getOrCreateState(roomCode);
     Object.assign(state, { position, updatedAt: Date.now() });
     socket.to(`video:${roomCode}`).emit("sync:state", snapshot(state));
+  });
+
+// Envoi de la playlist au client qui la demande (à l'ouverture de la page)
+  socket.on("playlist:get", ({ roomCode } = {}) => {
+    if (!roomCode) return;
+    const state = getOrCreateState(roomCode);
+    socket.emit("playlist:update", state.playlist);
+  });
+
+  // Ajout d'une vidéo, diffusée à tout le salon
+  socket.on("playlist:add", ({ roomCode, videoId } = {}) => {
+    if (!roomCode || !isValidVideoId(videoId)) return;
+    const state = getOrCreateState(roomCode);
+    if (state.playlist.length >= MAX_PLAYLIST_SIZE) return;
+
+    state.playlist.push({
+      id: randomUUID(),
+      videoId,
+      videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
+      title: null,
+    });
+
+    io.to(`video:${roomCode}`).emit("playlist:update", state.playlist);
+  });
+
+  // Retrait d'une vidéo, diffusé à tout le salon
+  socket.on("playlist:remove", ({ roomCode, itemId } = {}) => {
+    if (!roomCode || typeof itemId !== "string") return;
+    const state = getOrCreateState(roomCode);
+    state.playlist = state.playlist.filter((item) => item.id !== itemId);
+
+    io.to(`video:${roomCode}`).emit("playlist:update", state.playlist);
+  });
+
+  // Lecture d'un élément de la playlist : on réutilise la logique de sync:change
+  socket.on("playlist:play", ({ roomCode, itemId } = {}) => {
+    if (!roomCode || typeof itemId !== "string") return;
+    const state = getOrCreateState(roomCode);
+    const item = state.playlist.find((i) => i.id === itemId);
+    if (!item) return;
+
+    Object.assign(state, {
+      videoId: item.videoId,
+      status: "paused",
+      position: 0,
+      updatedAt: Date.now(),
+    });
+
+    io.to(`video:${roomCode}`).emit("sync:state", snapshot(state));
   });
 }
 
