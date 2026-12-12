@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getYouTubeId } from "<source />/lib/youtube";
+import { getYouTubeId } from "../lib/youtube";
 
 const YT_ERRORS = {
   2: "ID de vidéo invalide.",
