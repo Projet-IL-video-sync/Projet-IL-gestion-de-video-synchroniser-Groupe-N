@@ -246,18 +246,10 @@ export default function RoomClient({ roomCode, currentUser = null }) {
         <div className="w-full max-w-3xl mx-auto">
           <VideoPlayer socket={getSocket()} roomCode={salon.code} />
         </div>
-        {/* durant le test
-        <PlaylistManager items={salon.playlist || []} />
-        */}
-        {/* valeur test */}
-        <PlaylistManager
-          items={[
-            { id: "1", title: "OPA GANG MA STYLE" },
-            { id: "2", title: "BLI BLI PATAPIM" },
-          ]}
-        />
-      </main>
 
+        <PlaylistManager socket={getSocket()} roomCode={salon.code} />
+
+      </main>
       {/* Barre latérale : Membres + Chat */}
       <aside className="w-full md:w-80 md:h-screen md:sticky md:top-0 bg-gray-900 border-t md:border-t-0 md:border-l border-gray-800 p-4 flex flex-col">
         <MemberList
