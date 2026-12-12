@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getYouTubeId } from "src/lib/youtube";
+import { getYouTubeId } from "../lib/youtube";
 
 export default function PlaylistManager({ socket, roomCode }) {
   const [items, setItems] = useState([]);

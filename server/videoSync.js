@@ -87,16 +87,31 @@ function registerVideoSync(io, socket) {
   });
 
   // Ajout d'une vidéo, diffusée à tout le salon
-  socket.on("playlist:add", ({ roomCode, videoId } = {}) => {
+  socket.on("playlist:add", async ({ roomCode, videoId } = {}) => {
     if (!roomCode || !isValidVideoId(videoId)) return;
     const state = getOrCreateState(roomCode);
     if (state.playlist.length >= MAX_PLAYLIST_SIZE) return;
 
+    const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    let title = null;
+
+    try {
+      const res = await fetch(
+        `https://www.youtube.com/oembed?url=${encodeURIComponent(videoUrl)}&format=json`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        title = data.title || null;
+      }
+    } catch {
+      // Garde title à null en cas d'erreur réseau (PlaylistManager affichera l'URL en secours)
+    }
+
     state.playlist.push({
       id: randomUUID(),
       videoId,
-      videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
-      title: null,
+      videoUrl,
+      title,
     });
 
     io.to(`video:${roomCode}`).emit("playlist:update", state.playlist);
